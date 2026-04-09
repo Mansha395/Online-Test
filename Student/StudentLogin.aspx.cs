@@ -17,7 +17,7 @@ namespace OnlineTest.Student
         {
             using (SqlConnection con = new SqlConnection(cs))
             {
-                string query = "SELECT * FROM Students WHERE Email=@Email AND Password=@Password";
+                string query = "SELECT StudentId, Name FROM Students WHERE Email=@Email AND Password=@Password";
 
                 SqlCommand cmd = new SqlCommand(query, con);
                 cmd.Parameters.AddWithValue("@Email", txtEmail.Text.Trim());
@@ -28,11 +28,11 @@ namespace OnlineTest.Student
 
                 if (dr.Read())
                 {
-                    // Store session
+                    // ✅ Store session (CONSISTENT KEYS)
                     Session["StudentId"] = dr["StudentId"].ToString();
-                    Session["StudentName"] = dr["Name"].ToString();
+                    Session["Name"] = dr["Name"].ToString();
 
-                    Response.Redirect("Dashboard.aspx");
+                    Response.Redirect("~/Student/Dashboard.aspx");
                 }
                 else
                 {

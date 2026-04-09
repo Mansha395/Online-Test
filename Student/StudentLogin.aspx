@@ -65,6 +65,7 @@
             <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" Placeholder="Password"></asp:TextBox>
 
             <asp:Button ID="btnLogin" runat="server" Text="Login" CssClass="btn" OnClick="btnLogin_Click" />
+            <a href="StudentRegister.aspx">New user? Register here</a>
 
             <div class="msg">
                 <asp:Label ID="lblMsg" runat="server"></asp:Label>

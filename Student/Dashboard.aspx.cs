@@ -6,33 +6,31 @@ namespace OnlineTest.Student
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            // 🔒 Prevent direct access without login
-            if (Session["StudentId"] == null)
+            // 🔐 Session Check
+            if (Session["StudentId"] == null || Session["Name"] == null)
             {
-                Response.Redirect("StudentLogin.aspx");
+                Response.Redirect("~/Student/StudentLogin.aspx");
+                return;
             }
 
-            // 👤 Display student name
             if (!IsPostBack)
             {
-                if (Session["StudentName"] != null)
+                string username = Session["Name"] as string;
+
+                if (lblName != null)
                 {
-                    lblName.Text = Session["StudentName"].ToString();
-                }
-                else
-                {
-                    lblName.Text = "Student";
+                    lblName.Text = !string.IsNullOrEmpty(username) ? username : "Student";
                 }
             }
         }
 
-        // 🚪 Logout functionality
         protected void btnLogout_Click(object sender, EventArgs e)
         {
-            Session.Clear();        // remove all session data
-            Session.Abandon();     // destroy session
+            Session.Clear();
+            Session.Abandon();
 
-            Response.Redirect("StudentLogin.aspx");
+            // ✅ Correct path
+            Response.Redirect("~/Student/StudentLogin.aspx");
         }
     }
 }

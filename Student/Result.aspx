@@ -14,101 +14,64 @@
             text-align: center;
         }
 
-        .container {
-            margin-top: 80px;
-        }
-
         .card {
             background: white;
             color: #333;
             width: 350px;
-            margin: auto;
+            margin: 40px auto;
             padding: 30px;
             border-radius: 15px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
         }
 
-        h2 {
-            margin-bottom: 20px;
-        }
-
-        .score {
-            font-size: 28px;
-            margin-bottom: 10px;
-        }
-
-        .percentage {
-            font-size: 20px;
-            margin-bottom: 20px;
-        }
-
-        .progress {
-            width: 100%;
-            background: #ddd;
-            border-radius: 20px;
+        .table {
+            width: 80%;
+            margin: auto;
+            background: white;
+            color: black;
+            border-radius: 10px;
             overflow: hidden;
-            height: 20px;
-            margin-bottom: 20px;
         }
 
-        .progress-bar {
-            height: 100%;
-            background: #36d1dc;
-            width: 0%;
-            transition: width 1s ease-in-out;
-        }
-
-        .message {
-            font-size: 18px;
-            margin-bottom: 20px;
-        }
-
-        .btn {
-            padding: 10px 20px;
+        .table th {
             background: #667eea;
             color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
         }
 
-        .btn:hover {
-            background: #4b5fd1;
+        .table td, .table th {
+            padding: 10px;
+            text-align: center;
         }
     </style>
 </head>
 
 <body>
-    <form id="form1" runat="server">
+<form runat="server">
 
-        <div class="container">
+    <div class="card">
+        <h2>🎉 Latest Result</h2>
 
-            <div class="card">
+        <asp:Label ID="lblScore" runat="server"></asp:Label><br />
+        <asp:Label ID="lblPercentage" runat="server"></asp:Label><br />
+        <asp:Label ID="lblMessage" runat="server"></asp:Label><br /><br />
 
-                <h2>🎉 Your Result</h2>
+        <asp:Button ID="btnBack" runat="server" Text="Back"
+            OnClick="btnBack_Click" />
+    </div>
 
-                <div class="score">
-                    <asp:Label ID="lblScore" runat="server"></asp:Label>
-                </div>
+    <h2>📊 All Results</h2>
 
-                <div class="percentage">
-                    <asp:Label ID="lblPercentage" runat="server"></asp:Label>
-                </div>
+    <asp:GridView ID="gvResults" runat="server" CssClass="table" AutoGenerateColumns="False">
+        <Columns>
+            <asp:BoundField DataField="ExamId" HeaderText="Exam ID" />
+            <asp:BoundField DataField="TotalQuestions" HeaderText="Total" />
+            <asp:BoundField DataField="Attempted" HeaderText="Attempted" />
+            <asp:BoundField DataField="Correct" HeaderText="Correct" />
+            <asp:BoundField DataField="Wrong" HeaderText="Wrong" />
+            <asp:BoundField DataField="Skipped" HeaderText="Skipped" />
+            <asp:BoundField DataField="Percentage" HeaderText="%" />
+        </Columns>
+    </asp:GridView>
 
-                <div class="progress">
-                    <div class="progress-bar" id="progressBar" runat="server"></div>
-                </div>
-
-                <div class="message">
-                    <asp:Label ID="lblMessage" runat="server"></asp:Label>
-                </div>
-
-                <asp:Button ID="btnBack" runat="server" Text="Back to Dashboard" CssClass="btn" OnClick="btnBack_Click" />
-
-            </div>
-
-        </div>
-
-    </form>
+</form>
 </body>
 </html>

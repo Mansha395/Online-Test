@@ -1,43 +1,80 @@
 ﻿using System;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
 
 namespace OnlineTest.Student
 {
     public partial class Result : System.Web.UI.Page
     {
+        string cs = ConfigurationManager.ConnectionStrings["dbcon"].ConnectionString;
+
         protected void Page_Load(object sender, EventArgs e)
         {
+            // 🔐 Session safety
+            if (Session["StudentId"] == null)
+            {
+                Response.Redirect("StudentLogin.aspx");
+                return;
+            }
+
             if (!IsPostBack)
             {
-                int score = Convert.ToInt32(Request.QueryString["score"]);
-                int total = Convert.ToInt32(Request.QueryString["total"]);
+                ShowLatest();
+                LoadAllResults();
+            }
+        }
 
-                double percentage = ((double)score / total) * 100;
+        void ShowLatest()
+        {
+            // ✅ Safe conversion (prevents crash)
+            int total = Session["Total"] != null ? Convert.ToInt32(Session["Total"]) : 0;
+            int correct = Session["Score"] != null ? Convert.ToInt32(Session["Score"]) : 0;
+            int attempted = Session["Attempted"] != null ? Convert.ToInt32(Session["Attempted"]) : 0;
 
-                lblScore.Text = "Score: " + score + " / " + total;
-                lblPercentage.Text = "Percentage: " + percentage.ToString("0.00") + "%";
+            int wrong = attempted - correct;
+            int skipped = total - attempted;
 
-                // 🎯 Performance message
-                if (percentage >= 80)
-                {
-                    lblMessage.Text = "🔥 Excellent Work!";
-                }
-                else if (percentage >= 50)
-                {
-                    lblMessage.Text = "👍 Good Job!";
-                }
-                else
-                {
-                    lblMessage.Text = "⚠️ Keep Practicing!";
-                }
+            double per = total > 0 ? ((double)correct / total) * 100 : 0;
 
-                // 📊 Progress bar width
-                progressBar.Style["width"] = percentage + "%";
+            lblScore.Text = $"Score: {correct}/{total}";
+            lblPercentage.Text = $"Percentage: {per:F2}%";
+
+            if (per >= 80) lblMessage.Text = "Excellent!";
+            else if (per >= 50) lblMessage.Text = "Good";
+            else lblMessage.Text = "Needs Improvement";
+        }
+
+        void LoadAllResults()
+        {
+            using (SqlConnection con = new SqlConnection(cs))
+            {
+                string q = @"SELECT 
+                                ExamId, 
+                                TotalQuestions, 
+                                Attempted, 
+                                Correct,
+                                (Attempted - Correct) AS Wrong,
+                                (TotalQuestions - Attempted) AS Skipped,
+                                (CAST(Correct AS FLOAT)/TotalQuestions)*100 AS Percentage
+                             FROM Results 
+                             WHERE StudentId=@sid";
+
+                SqlCommand cmd = new SqlCommand(q, con);
+                cmd.Parameters.AddWithValue("@sid", Session["StudentId"]);
+
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+
+                gvResults.DataSource = dt;
+                gvResults.DataBind();
             }
         }
 
         protected void btnBack_Click(object sender, EventArgs e)
         {
-            Response.Redirect("Dashboard.aspx");
+            Response.Redirect("Dashboard.aspx"); // ✅ fixed path
         }
     }
 }
